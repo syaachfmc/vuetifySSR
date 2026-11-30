@@ -1,111 +1,188 @@
-// src/stores/appStore.js
+// src\stores\appStore.js
+
+
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+
+import { shipments_data } from '../dataSource/data_shipment.js'
 
 export const useAppStore = defineStore('appStore', () => {
-  // === SHARED DATA: SHIPMENTS ===
-  const shipments = ref([
+
+  // =====================================================
+  // SHARED DATA
+  // =====================================================
+
+  // Single source of truth: data berasal dari dataSource
+  const shipments = shipments_data
+
+  const cargoItems = ref([
     {
-      id: 'SHP-001',
-      blNumber: 'BL-JKT-2026-881',
-      project: 'Lombok CFSPP FTP-2',
-      vendor: 'PT Baja Nusantara',
-      incoterm: 'CFR',
-      origin: 'Shanghai, CN',
-      destination: 'Mataram, ID',
-      eta: '2026-12-10',
-      status: 'In Transit',
-      remarks: 'Main boiler structural steel batch 1',
-      isPriority: true
+      id: 'PKG-101',
+      shipmentId: 'SHP-001',
+      packageNo: 'BOX-01',
+      description: 'H-Beam Steel Column',
+      grossWeight: 14500,
+      cbm: 22.5
     },
     {
-      id: 'SHP-002',
-      blNumber: 'BL-SBY-2026-412',
-      project: 'PKT Soda Ash Pkg B',
-      vendor: 'Siemens Energy',
-      incoterm: 'CIF',
-      origin: 'Hamburg, DE',
-      destination: 'Bontang, ID',
-      eta: '2026-12-18',
-      status: 'Customs Clearance',
-      remarks: 'Turbine control instrumentation',
-      isPriority: false
+      id: 'PKG-102',
+      shipmentId: 'SHP-001',
+      packageNo: 'BOX-02',
+      description: 'Anchor Bolts & Plates',
+      grossWeight: 4200,
+      cbm: 5.1
     },
     {
-      id: 'SHP-003',
-      blNumber: 'BL-CKP-2026-109',
-      project: 'NPK PKC Cikampek',
-      vendor: 'Mitsubishi Heavy Ind',
-      incoterm: 'DDP',
-      origin: 'Kobe, JP',
-      destination: 'Cikampek, ID',
-      eta: '2026-12-05',
-      status: 'Delivered',
-      remarks: 'High pressure reactor valves',
-      isPriority: true
+      id: 'PKG-103',
+      shipmentId: 'SHP-002',
+      packageNo: 'CRATE-01',
+      description: 'PLC Control Cabinet',
+      grossWeight: 1850,
+      cbm: 4.8
+    },
+    {
+      id: 'PKG-104',
+      shipmentId: 'SHP-003',
+      packageNo: 'CASE-01',
+      description: 'DN400 Gate Valve',
+      grossWeight: 3100,
+      cbm: 3.9
     }
   ])
 
-  // === SHARED DATA: CARGO PACKAGES (Terkait dengan Shipment) ===
-  const cargoItems = ref([
-    { id: 'PKG-101', shipmentId: 'SHP-001', packageNo: 'BOX-01', description: 'H-Beam Steel Column', grossWeight: 14500, cbm: 22.5 },
-    { id: 'PKG-102', shipmentId: 'SHP-001', packageNo: 'BOX-02', description: 'Anchor Bolts & Plates', grossWeight: 4200, cbm: 5.1 },
-    { id: 'PKG-103', shipmentId: 'SHP-002', packageNo: 'CRATE-01', description: 'PLC Control Cabinet', grossWeight: 1850, cbm: 4.8 },
-    { id: 'PKG-104', shipmentId: 'SHP-003', packageNo: 'CASE-01', description: 'DN400 Gate Valve', grossWeight: 3100, cbm: 3.9 }
-  ])
-
-  // === SHARED DATA: RSR (Requisition Status Report) ===
   const rsrRecords = ref([
-    { rsrNo: 'RSR-LMB-001', shipmentId: 'SHP-001', project: 'Lombok CFSPP FTP-2', discipline: 'Civil & Steel', pic: 'Syarif Achmad', clearanceStatus: 'PIB Drafted' },
-    { rsrNo: 'RSR-LMB-002', shipmentId: 'SHP-001', project: 'Lombok CFSPP FTP-2', discipline: 'Mechanical', pic: 'Hertiana W.', clearanceStatus: 'Masterlist Approved' },
-    { rsrNo: 'RSR-BTG-014', shipmentId: 'SHP-002', project: 'PKT Soda Ash Pkg B', discipline: 'Instrument', pic: 'Reyner Riano', clearanceStatus: 'SPPB Issued' },
-    { rsrNo: 'RSR-CKP-009', shipmentId: 'SHP-003', project: 'NPK PKC Cikampek', discipline: 'Piping', pic: 'Syarif Achmad', clearanceStatus: 'Completed' }
+    {
+      rsrNo: 'RSR-LMB-001',
+      shipmentId: 'SHP-001',
+      project: 'Lombok CFSPP FTP-2',
+      discipline: 'Civil & Steel',
+      pic: 'Syarif Achmad',
+      clearanceStatus: 'PIB Drafted'
+    },
+    {
+      rsrNo: 'RSR-LMB-002',
+      shipmentId: 'SHP-001',
+      project: 'Lombok CFSPP FTP-2',
+      discipline: 'Mechanical',
+      pic: 'Hertiana W.',
+      clearanceStatus: 'Masterlist Approved'
+    },
+    {
+      rsrNo: 'RSR-BTG-014',
+      shipmentId: 'SHP-002',
+      project: 'PKT Soda Ash Pkg B',
+      discipline: 'Instrument',
+      pic: 'Reyner Riano',
+      clearanceStatus: 'SPPB Issued'
+    },
+    {
+      rsrNo: 'RSR-CKP-009',
+      shipmentId: 'SHP-003',
+      project: 'NPK PKC Cikampek',
+      discipline: 'Piping',
+      pic: 'Syarif Achmad',
+      clearanceStatus: 'Completed'
+    }
   ])
 
-  // === SHARED DATA: VENDORS ===
   const vendors = ref([
-    { code: 'VND-01', name: 'PT Baja Nusantara', country: 'Indonesia', category: 'Structural Steel', rating: 'A', active: true },
-    { code: 'VND-02', name: 'Siemens Energy', country: 'Germany', category: 'Automation & Electrical', rating: 'A+', active: true },
-    { code: 'VND-03', name: 'Mitsubishi Heavy Ind', country: 'Japan', category: 'Rotating & Valves', rating: 'A', active: true }
+    {
+      code: 'VND-01',
+      name: 'PT Baja Nusantara',
+      country: 'Indonesia',
+      category: 'Structural Steel',
+      rating: 'A',
+      active: true
+    },
+    {
+      code: 'VND-02',
+      name: 'Siemens Energy',
+      country: 'Germany',
+      category: 'Automation & Electrical',
+      rating: 'A+',
+      active: true
+    },
+    {
+      code: 'VND-03',
+      name: 'Mitsubishi Heavy Ind',
+      country: 'Japan',
+      category: 'Rotating & Valves',
+      rating: 'A',
+      active: true
+    }
   ])
 
-  // === CROSS-TAB SELECTION STATE ===
-  const selectedShipmentId = ref('SHP-001')
 
-  const selectedShipment = computed(() =>
-    shipments.value.find((s) => s.id === selectedShipmentId.value) || null
-  )
+  // =====================================================
+  // CROSS-TAB SELECTION STATE
+  // =====================================================
 
-  const filteredCargoByShipment = computed(() =>
-    cargoItems.value.filter((c) => c.shipmentId === selectedShipmentId.value)
-  )
+  const selectedShipmentId = ref(null)
 
-  const filteredRsrByShipment = computed(() => {
-    if (!selectedShipmentId.value) return rsrRecords.value
-    return rsrRecords.value.filter((r) => r.shipmentId === selectedShipmentId.value)
+  const selectedShipment = computed(() => {
+    return shipments.value.find(
+      item => item.id === selectedShipmentId.value
+    ) || null
   })
 
-  // === ACTIONS ===
+  const filteredCargoByShipment = computed(() => {
+    return cargoItems.value.filter(
+      item => item.shipmentId === selectedShipmentId.value
+    )
+  })
+
+  const filteredRsrByShipment = computed(() => {
+    return rsrRecords.value.filter(
+      item => item.shipmentId === selectedShipmentId.value
+    )
+  })
+
+
+  // =====================================================
+  // ACTIONS
+  // =====================================================
+
   function selectShipment(id) {
+    if (id === null) {
+      selectedShipmentId.value = null
+      return
+    }
+  
+    if (id === undefined || id === '') {
+      console.warn('selectShipment: ID tidak valid', id)
+      return
+    }
+  
     selectedShipmentId.value = id
   }
-
   function updateShipment(updatedRow) {
-    const idx = shipments.value.findIndex((item) => item.id === updatedRow.id)
-    if (idx !== -1) {
-      shipments.value[idx] = { ...updatedRow }
+    const index = shipments.value.findIndex(
+      item => item.id === updatedRow.id
+    )
+
+    if (index !== -1) {
+      shipments.value[index] = { ...updatedRow }
     }
   }
 
   function addShipment(newRow) {
+    if (!newRow?.id) {
+      console.error('addShipment: Shipment ID wajib diisi')
+      return
+    }
+
     shipments.value.unshift(newRow)
     selectedShipmentId.value = newRow.id
   }
 
   function deleteShipment(id) {
-    shipments.value = shipments.value.filter((item) => item.id !== id)
+    shipments.value = shipments.value.filter(
+      item => item.id !== id
+    )
+
     if (selectedShipmentId.value === id) {
-      selectedShipmentId.value = shipments.value[0]?.id || null
+      selectedShipmentId.value =
+        shipments.value[0]?.id ?? null
     }
   }
 
@@ -113,15 +190,27 @@ export const useAppStore = defineStore('appStore', () => {
     cargoItems.value.push(item)
   }
 
+
+  // =====================================================
+  // RETURN
+  // =====================================================
+
   return {
+    // Shared data
     shipments,
     cargoItems,
     rsrRecords,
     vendors,
+
+    // Selection
     selectedShipmentId,
     selectedShipment,
+
+    // Computed filters
     filteredCargoByShipment,
     filteredRsrByShipment,
+
+    // Actions
     selectShipment,
     updateShipment,
     addShipment,

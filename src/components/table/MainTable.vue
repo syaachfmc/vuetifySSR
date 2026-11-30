@@ -1,22 +1,17 @@
 <!-- src\components\table\MainTable.vue -->
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 
 import { useAppStore } from '../../stores/appStore'
-import { useResizable } from '../../composables/useResizable'
-
-import TabHeader from '../../components/layout/TabHeader.vue'
-import ResizableSplitter from '../../components/layout/ResizableSplitter.vue'
 import TablePanel from '../../components/table/TablePanel.vue'
-import FormContainer from '../../components/form/FormContainer.vue'
 
 import {
-  Data_Shipments,
-  loadingShipments,
-  errorShipments,
-  fetchShipments
-} from '../../dataSource/dataSource.js'
+  shipments_loading,
+  shipments_error,
+  shipments_fetchData,
+  shipments_cancel
+} from '../../dataSource/data_shipment.js'
 
 
 // =====================================================
@@ -27,29 +22,43 @@ const store = useAppStore()
 
 onMounted(async () => {
   try {
-    await fetchShipments()
+    const rows = await shipments_fetchData()
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      store.selectShipment(null)
+      return
+    }
+
+    // Pastikan setiap row mempunyai field id
+    const firstId = rows[0]?.id
+
+    if (firstId === undefined || firstId === null || firstId === '') {
+      console.error(
+        'Shipment ID tidak ditemukan. Periksa nama kolom ID dari Google Sheets.',
+        rows[0]
+      )
+      return
+    }
+
+    // Periksa apakah selection sebelumnya masih valid
+    const selectedExists = rows.some(
+      row => row.id === store.selectedShipmentId
+    )
+
+    // Pilih shipment pertama jika selection belum valid
+    if (!selectedExists) {
+      store.selectShipment(firstId)
+    }
+
+    console.log('Selected Shipment:', store.selectedShipmentId)
+
   } catch (error) {
     console.error('Fetch shipments error:', error)
   }
 })
 
-
-// =====================================================
-// RESIZABLE PANEL
-// =====================================================
-
-const {
-  containerRef,
-  leftPercent,
-  isDragging,
-  leftPaneStyle,
-  rightPaneStyle,
-  startResize,
-  resetSplit
-} = useResizable({
-  initialLeftPercent: 60,
-  minPercent: 25,
-  maxPercent: 75
+onUnmounted(() => {
+  shipments_cancel()
 })
 
 
@@ -57,8 +66,77 @@ const {
 // TABLE STATE
 // =====================================================
 
-const searchLeft = ref('')
+const searchText = ref('')
+const dataTableRef = ref(null)
 
+// =====================================================
+// NAVIGATE TO SELECTED SHIPMENT
+// =====================================================
+
+// =====================================================
+// NAVIGATE TO SELECTED SHIPMENT
+// =====================================================
+
+async function handleGoToSelected() {
+  const selectedId = store.selectedShipmentId
+
+  if (!selectedId) return
+
+  await nextTick()
+
+  const table = dataTableRef.value?.$el
+
+  if (!table) {
+    console.warn('Data table element tidak ditemukan')
+    return
+  }
+
+  // Cari row berdasarkan Shipment ID
+  const rows = table.querySelectorAll(
+    'tbody tr[data-shipment-id]'
+  )
+
+  const targetRow = [...rows].find(row =>
+    row.dataset.shipmentId === String(selectedId)
+  )
+
+  if (!targetRow) {
+    console.warn(
+      'Selected shipment tidak ditemukan:',
+      selectedId
+    )
+    return
+  }
+
+  // Cari container scroll internal Vuetify
+  const scrollContainer = table.querySelector(
+    '.v-table__wrapper'
+  )
+
+  if (!scrollContainer) {
+    console.warn('Table scroll container tidak ditemukan')
+    return
+  }
+
+  // Hitung posisi row di dalam container
+  const rowRect = targetRow.getBoundingClientRect()
+  const containerRect = scrollContainer.getBoundingClientRect()
+
+  const targetPosition =
+    scrollContainer.scrollTop +
+    rowRect.top -
+    containerRect.top -
+    (scrollContainer.clientHeight / 2) +
+    (targetRow.offsetHeight / 2)
+
+  // Smooth scroll menuju selected row
+  scrollContainer.scrollTo({
+    top: targetPosition,
+    behavior: 'smooth'
+  })
+
+  console.log('Navigated to shipment:', selectedId)
+}
 
 // =====================================================
 // FORM STATE
@@ -80,38 +158,29 @@ watch(
 // =====================================================
 
 function handleRowClick(_, { item }) {
-  store.selectShipment(item.id)
-}
+  const row = item?.raw ?? item
 
-
-// =====================================================
-// FORM ACTIONS
-// =====================================================
-
-function handleSaveForm() {
-  if (!formData.value?.id) return
-
-  store.updateShipment(formData.value)
-}
-
-function handleResetForm() {
-  if (store.selectedShipment) {
-    formData.value = { ...store.selectedShipment }
+  if (!row?.id) {
+    console.error('Shipment ID tidak ditemukan:', item)
+    return
   }
-}
 
+  store.selectShipment(row.id)
+}
 
 // =====================================================
 // SHIPMENT ACTIONS
 // =====================================================
 
 function handleAddShipment() {
-  const nextNum = store.shipments.length + 1
-  const newId = `SHP-00${nextNum}`
+  const timestamp = Date.now()
+
+  const newId = `SHP-${timestamp}`
+  const newBlNumber = `BL-NEW-${timestamp}`
 
   store.addShipment({
     id: newId,
-    blNumber: `BL-NEW-2026-00${nextNum}`,
+    blNumber: newBlNumber,
     project: 'Lombok CFSPP FTP-2',
     vendor: 'PT Baja Nusantara',
     incoterm: 'CFR',
@@ -125,28 +194,35 @@ function handleAddShipment() {
 }
 
 function handleDeleteShipment() {
-  if (store.selectedShipmentId) {
-    store.deleteShipment(store.selectedShipmentId)
-  }
+  const selectedId = store.selectedShipmentId
+
+  if (!selectedId) return
+
+  store.deleteShipment(selectedId)
 }
 
 
 // =====================================================
-// CARGO ACTIONS
+// REFRESH SHIPMENTS
 // =====================================================
 
-function handleAddCargo() {
-  if (!store.selectedShipmentId) return
+async function handleRefreshShipment() {
+  try {
+    await shipments_fetchData()
+  } catch (error) {
+    console.error('Refresh shipments error:', error)
+  }
+}
 
-  const nextPkg = store.cargoItems.length + 101
 
-  store.addCargoItem({
-    id: `PKG-${nextPkg}`,
-    shipmentId: store.selectedShipmentId,
-    packageNo: `BOX-${nextPkg}`,
-    description: 'Additional Equipment',
-    grossWeight: 1200,
-    cbm: 2.4
+
+// =====================================================
+// RETRY FETCH
+// =====================================================
+
+function handleRetryFetch() {
+  shipments_fetchData().catch((error) => {
+    console.error('Retry shipments error:', error)
   })
 }
 
@@ -156,118 +232,114 @@ function handleAddCargo() {
 <template>
   <div class="tab-workspace">
 
-    <!-- LEFT: SHIPMENT TABLE -->
+<!-- SELECTED SHIPMENT -->
+<div class="d-flex align-center ga-2">
 
-    <div
-      :style="leftPaneStyle"
-      class="pane-wrapper"
-    >
+<p class="mb-0">
+  Selected Shipment: {{ store.selectedShipmentId || '-' }}
+</p>
 
-      <TablePanel
-        v-model:search="searchLeft"
-        title="Master Shipments"
-        subtitle="Klik baris untuk sinkronisasi form & detail"
-        :record-count="Data_Shipments.length"
-        :disable-delete="!store.selectedShipmentId"
-        @add="handleAddShipment"
-        @delete="handleDeleteShipment"
+<v-btn
+  size="small"
+  color="primary"
+  variant="tonal"
+  prepend-icon="mdi-crosshairs-gps"
+  :disabled="!store.selectedShipmentId"
+  @click="handleGoToSelected"
+>
+  Go to Selected
+</v-btn>
+
+</div>
+
+    <!-- TABLE PANEL -->
+    <TablePanel 
+      v-model:search="searchText" 
+      title="Master Shipments" 
+      subtitle="Baris untuk sinkronisasi form & detail"
+      :record-count="store.shipments.length" 
+      :disable-delete="!store.selectedShipmentId" 
+      @add="handleAddShipment"
+      @delete="handleDeleteShipment"
+      @refresh="handleRefreshShipment"
       >
+ 
+      <!-- DATA TABLE -->
+      <v-data-table
+  ref="dataTableRef"
+  :items="store.shipments"
+  :search="searchText"
+  :loading="shipments_loading"
+  loading-text="Mengambil data shipment..."
+  item-value="id"
+  density="compact"
+  fixed-header
+  hover
+  hide-default-footer
+  :items-per-page="-1"
 
-        <v-data-table
-          :items="Data_Shipments"
-          :search="searchLeft"
+  :row-props="({ item }) => {
+    const row = item?.raw ?? item
 
-          :loading="loadingShipments"
-          loading-text="Mengambil data shipment..."
+    return {
+      'data-shipment-id': String(row?.id ?? ''),
+      class: row?.id === store.selectedShipmentId
+        ? 'bg-blue-lighten-5 font-weight-medium cursor-pointer'
+        : 'cursor-pointer'
+    }
+  }"
 
-          item-value="id"
-          density="compact"
-          fixed-header
-          hover
-          hide-default-footer
-          :items-per-page="-1"
+  @click:row="handleRowClick"
+>
 
-          :row-props="({ item }) => ({
-            class: item.id === store.selectedShipmentId
-              ? 'bg-blue-lighten-5 font-weight-medium cursor-pointer'
-              : 'cursor-pointer'
-          })"
-
-          @click:row="handleRowClick"
-        >
-
-          <!-- SKELETON LOADING -->
-
-          <template #loading>
-            <v-skeleton-loader
-              type="table-row@5"
-            />
-          </template>
-
-
-          <!-- STATUS COLUMN -->
-
-          <template #item.status="{ item }">
-
-            <v-chip
-              size="x-small"
-              :color="
-                item.status === 'Delivered'
-                  ? 'success'
-                  : item.status === 'In Transit'
-                    ? 'info'
-                    : 'warning'
-              "
-              variant="tonal"
-            >
-              {{ item.status }}
-            </v-chip>
-
-          </template>
+        <!-- SKELETON LOADING -->
+        <template #loading>
+          <v-skeleton-loader type="table-row@5" />
+        </template>
 
 
-          <!-- EMPTY STATE -->
+        <!-- STATUS COLUMN -->
+        <template #item.status="{ item }">
+          <v-chip size="x-small" :color="item.raw?.status === 'Delivered'
+            ? 'success'
+            : item.raw?.status === 'In Transit'
+              ? 'info'
+              : 'warning'
+            " variant="tonal">
+            {{ item.raw?.status ?? '-' }}
+          </v-chip>
+        </template>
 
-          <template #no-data>
-            <div class="text-center pa-6">
 
-              <v-icon
-                size="32"
-                color="grey"
-              >
-                mdi-database-outline
-              </v-icon>
+        <!-- EMPTY STATE -->
+        <template #no-data>
+          <div class="text-center pa-6">
 
-              <div class="text-body-2 mt-2">
-                {{ errorShipments || 'Tidak ada data shipment' }}
-              </div>
+            <v-icon size="32" color="grey">
+              mdi-database-outline
+            </v-icon>
 
-              <v-btn
-                v-if="errorShipments"
-                size="small"
-                color="primary"
-                variant="text"
-                class="mt-2"
-                @click="fetchShipments().catch(console.error)"
-              >
-                Coba Lagi
-              </v-btn>
-
+            <div class="text-body-2 mt-2">
+              {{ shipments_error || 'Tidak ada data shipment' }}
             </div>
-          </template>
 
-        </v-data-table>
+            <v-btn v-if="shipments_error" size="small" color="primary" variant="text" class="mt-2"
+              :loading="shipments_loading" @click="handleRetryFetch">
+              Coba Lagi
+            </v-btn>
 
-      </TablePanel>
+          </div>
+        </template>
 
-    </div>
+      </v-data-table>
+
+    </TablePanel>
 
   </div>
 </template>
 
 
 <style scoped>
-
 .tab-workspace {
   flex: 1 1 auto;
   display: flex;
@@ -295,7 +367,6 @@ function handleAddCargo() {
 }
 
 @media (max-width: 768px) {
-
   .split-tables-row {
     flex-direction: column;
     gap: 10px;
@@ -305,7 +376,5 @@ function handleAddCargo() {
     flex: 1 1 auto !important;
     width: 100% !important;
   }
-
 }
-
 </style>

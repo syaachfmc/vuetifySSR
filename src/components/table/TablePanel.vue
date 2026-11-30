@@ -11,7 +11,8 @@ defineProps({
   showSearch: { type: Boolean, default: true },
   showAdd: { type: Boolean, default: true },
   showDelete: { type: Boolean, default: true },
-  disableDelete: { type: Boolean, default: false }
+  disableDelete: { type: Boolean, default: false },
+  showRefresh: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:search', 'add', 'delete', 'refresh', 'export'])
