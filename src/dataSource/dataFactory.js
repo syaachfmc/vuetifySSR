@@ -1,11 +1,9 @@
-// src\dataSource\dataFactory.js
-
+// File: src/dataSource/dataFactory.js  
 
 import { ref } from 'vue'
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbyRza3oXFRKsiqMjGCQld5curwryz1jbthafXEkrkwYcRVYMmScDCvUWepL_0mpqYnmZg/exec'
+const API_URL = 'https://script.google.com/macros/s/AKfycbyXAZ5RnaCpF12RU46sZrkG-YLmPOymg4qHnmKYUcQxqJxNLfw9UAfLbInkNkYtqbZIZg/exec'
 const DEFAULT_TIMEOUT = 15000
-
 
 export function createDataSource({
   url = API_URL,
@@ -14,7 +12,9 @@ export function createDataSource({
   headers = {},
   body = null,
   initialData = [],
-  validator = Array.isArray
+  validator = Array.isArray,
+  GsheetID = '',
+  sheetName = ''
 }) {
   const data = ref(initialData)
   const loading = ref(false)
@@ -36,7 +36,21 @@ export function createDataSource({
     }, options.timeout ?? timeout)
 
     try {
-      const response = await fetch(options.url ?? url, {
+      // URL dan parameter
+      const requestUrl = new URL(options.url ?? url)
+
+      const spreadsheetID = options.GsheetID ?? GsheetID
+      const targetSheet = options.sheetName ?? sheetName
+
+      if (spreadsheetID) {
+        requestUrl.searchParams.set('GsheetID', spreadsheetID)
+      }
+
+      if (targetSheet) {
+        requestUrl.searchParams.set('sheetName', targetSheet)
+      }
+
+      const response = await fetch(requestUrl.toString(), {
         method: options.method ?? method,
         headers: options.headers ?? headers,
         body: options.body ?? body,

@@ -60,7 +60,7 @@ const formFields = [
     key: 'project',
     label: 'Project Name',
     type: 'autocomplete',
-    items: ['Lombok CFSPP FTP-2', 'PKT Soda Ash Pkg B', 'NPK PKC Cikampek','ii'],
+    items: ['Lombok CFSPP FTP-2', 'PKT Soda Ash Pkg B', 'NPK PKC Cikampek', 'ii'],
     minWidth: '200px'
   },
   {
@@ -139,11 +139,8 @@ function handleAddCargo() {
 <template>
   <div class="tab-workspace">
     <!-- Tab Header -->
-    <TabHeader
-      title="Shipment & Packing List Management"
-      icon="mdi-ferry"
-      :badge-text="`Selected: ${store.selectedShipmentId || 'None'}`"
-    >
+    <TabHeader title="Shipment & Packing List Management" icon="mdi-ferry"
+      :badge-text="`Selected: ${store.selectedShipmentId || 'None'}`">
       <template #extra>
         <span class="text-caption text-medium-emphasis d-none d-sm-inline">
           Split Ratio: {{ Math.round(leftPercent) }}% / {{ Math.round(100 - leftPercent) }}%
@@ -151,88 +148,10 @@ function handleAddCargo() {
       </template>
     </TabHeader>
 
-    <!-- Dual Resizable Table Area -->
-    <div ref="containerRef" class="split-tables-row">
-      <!-- Left TablePanel -->
-      <div :style="leftPaneStyle" class="pane-wrapper">
-        <TablePanel
-          v-model:search="searchLeft"
-          title="Master Shipments"
-          subtitle="Klik baris untuk sinkronisasi form & detail"
-          :record-count="store.shipments.length"
-          :disable-delete="!store.selectedShipmentId"
-          @add="handleAddShipment"
-          @delete="handleDeleteShipment"
-        >
-          <v-data-table
-            :headers="shipmentHeaders"
-            :items="store.shipments"
-            :search="searchLeft"
-            item-value="id"
-            density="compact"
-            fixed-header
-            hover
-            hide-default-footer
-            :items-per-page="-1"
-            :row-props="({ item }) => ({
-              class: item.id === store.selectedShipmentId ? 'bg-blue-lighten-5 font-weight-medium cursor-pointer' : 'cursor-pointer'
-            })"
-            @click:row="handleRowClick"
-          >
-            <template #item.status="{ item }">
-              <v-chip
-                size="x-small"
-                :color="item.status === 'Delivered' ? 'success' : item.status === 'In Transit' ? 'info' : 'warning'"
-                variant="tonal"
-              >
-                {{ item.status }}
-              </v-chip>
-            </template>
-          </v-data-table>
-        </TablePanel>
-      </div>
-
-      <!-- Resizable Drag Handler -->
-      <ResizableSplitter
-        :is-dragging="isDragging"
-        @start-resize="startResize"
-        @reset-split="resetSplit"
-      />
-
-      <!-- Right TablePanel -->
-      <div :style="rightPaneStyle" class="pane-wrapper">
-        <TablePanel
-          v-model:search="searchRight"
-          title="Cargo Packing List"
-          :subtitle="store.selectedShipment?.blNumber || 'Pilih Shipment'"
-          :record-count="store.filteredCargoByShipment.length"
-          :show-delete="false"
-          @add="handleAddCargo"
-        >
-          <v-data-table
-            :headers="cargoHeaders"
-            :items="store.filteredCargoByShipment"
-            :search="searchRight"
-            item-value="id"
-            density="compact"
-            fixed-header
-            hover
-            hide-default-footer
-            :items-per-page="-1"
-          />
-        </TablePanel>
-      </div>
-    </div>
 
     <!-- Bottom Text Field Container -->
-    <FormContainer
-      v-model="formData"
-      :title="`Edit Shipment: ${formData.id || '-'}`"
-      :fields="formFields"
-      :disabled="!store.selectedShipment"
-      @save="handleSaveForm"
-      @reset="handleResetForm"
-    />
+    <FormContainer v-model="formData" :title="`Edit Shipment: ${formData.id || '-'}`" :fields="formFields"
+      :disabled="!store.selectedShipment" @save="handleSaveForm" @reset="handleResetForm" />
   </div>
 </template>
 
@@ -262,11 +181,22 @@ function handleAddCargo() {
   min-width: 0;
 }
 
+.panel-workspace {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+  height: 800px;
+}
+
 @media (max-width: 768px) {
   .split-tables-row {
     flex-direction: column;
     gap: 10px;
   }
+
   .pane-wrapper {
     flex: 1 1 auto !important;
     width: 100% !important;

@@ -1,26 +1,67 @@
-<!-- src/components/table/TablePanel.vue -->
+<!-- File: src/components/table/TablePanel.vue -->
+
 <script setup>
 import TableTitle from './TableTitle.vue'
 import TableToolbar from './TableToolbar.vue'
 
 defineProps({
-  title: { type: String, required: true },
-  subtitle: { type: String, default: '' },
-  recordCount: { type: Number, default: null },
-  search: { type: String, default: '' },
-  showSearch: { type: Boolean, default: true },
-  showAdd: { type: Boolean, default: true },
-  showDelete: { type: Boolean, default: true },
-  disableDelete: { type: Boolean, default: false },
-  showRefresh: { type: Boolean, default: true },
+  title: {
+    type: String,
+    required: true
+  },
+
+  subtitle: {
+    type: String,
+    default: ''
+  },
+
+  recordCount: {
+    type: Number,
+    default: null
+  },
+
+  search: {
+    type: String,
+    default: ''
+  },
+
+  showSearch: {
+    type: Boolean,
+    default: true
+  },
+
+  showAdd: {
+    type: Boolean,
+    default: true
+  },
+
+  showDelete: {
+    type: Boolean,
+    default: true
+  },
+
+  disableDelete: {
+    type: Boolean,
+    default: false
+  },
+
+  showRefresh: {
+    type: Boolean,
+    default: true
+  }
 })
 
-const emit = defineEmits(['update:search', 'add', 'delete', 'refresh', 'export'])
+const emit = defineEmits([
+  'update:search',
+  'add',
+  'delete',
+  'refresh',
+  'export'
+])
 </script>
 
 <template>
   <section class="table-panel">
-    <!-- 1. Table Title -->
     <TableTitle
       :title="title"
       :subtitle="subtitle"
@@ -31,18 +72,17 @@ const emit = defineEmits(['update:search', 'add', 'delete', 'refresh', 'export']
       </template>
     </TableTitle>
 
-    <!-- 2. Table Content (Slot fleksibel untuk v-data-table, Tabulator, dll) -->
     <div class="table-content-area">
       <slot />
     </div>
 
-    <!-- 3. Table Toolbar -->
     <TableToolbar
       :search="search"
       :show-search="showSearch"
       :show-add="showAdd"
       :show-delete="showDelete"
       :disable-delete="disableDelete"
+      :show-refresh="showRefresh"
       @update:search="emit('update:search', $event)"
       @add="emit('add')"
       @delete="emit('delete')"
@@ -78,7 +118,6 @@ const emit = defineEmits(['update:search', 'add', 'delete', 'refresh', 'export']
   position: relative;
 }
 
-/* Memastikan Vuetify v-data-table mengisi penuh area dan memiliki sticky header */
 .table-content-area :deep(.v-table) {
   height: 100%;
   display: flex;

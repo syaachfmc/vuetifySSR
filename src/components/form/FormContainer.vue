@@ -78,6 +78,7 @@ function updateField(key, value) {
   padding: 10px 14px;
   background-color: #f8fafc;
   border: 1px solid #cbd5e1;
+
   border-radius: 6px;
 }
 

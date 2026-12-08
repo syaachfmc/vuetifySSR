@@ -9,7 +9,7 @@ import 'vuetify/styles'
 import '@mdi/font/css/materialdesignicons.css'
 
 import App from './App.vue'
-import App1 from './App1.vue'
+
 
 const vuetify = createVuetify({
   components,
@@ -19,8 +19,8 @@ const vuetify = createVuetify({
     themes: {
       light: {
         colors: {
-          primary: '#1976D2',
-          secondary: '#475569'
+          primary:'rgb(25, 111, 210)',
+          secondary:'rgb(71, 73, 105)',
         }
       }
     }

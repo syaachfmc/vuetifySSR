@@ -1,6 +1,5 @@
 // src\stores\appStore.js
 
-
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
@@ -8,12 +7,20 @@ import { shipments_data } from '../dataSource/data_shipment.js'
 
 export const useAppStore = defineStore('appStore', () => {
 
-  // =====================================================
-  // SHARED DATA
-  // =====================================================
+ 
+  // Shipments data source
 
-  // Single source of truth: data berasal dari dataSource
   const shipments = shipments_data
+  const selectedShipmentId = ref(null)
+
+  const selectedShipment = computed(() => {
+    return shipments.value.find(
+      item => item.id === selectedShipmentId.value
+    ) || null
+  })
+
+
+  // cargo items data source
 
   const cargoItems = ref([
     {
@@ -50,6 +57,7 @@ export const useAppStore = defineStore('appStore', () => {
     }
   ])
 
+  // RSR records data source
   const rsrRecords = ref([
     {
       rsrNo: 'RSR-LMB-001',
@@ -85,6 +93,7 @@ export const useAppStore = defineStore('appStore', () => {
     }
   ])
 
+  // Vendors data source
   const vendors = ref([
     {
       code: 'VND-01',
@@ -117,13 +126,6 @@ export const useAppStore = defineStore('appStore', () => {
   // CROSS-TAB SELECTION STATE
   // =====================================================
 
-  const selectedShipmentId = ref(null)
-
-  const selectedShipment = computed(() => {
-    return shipments.value.find(
-      item => item.id === selectedShipmentId.value
-    ) || null
-  })
 
   const filteredCargoByShipment = computed(() => {
     return cargoItems.value.filter(
@@ -147,14 +149,15 @@ export const useAppStore = defineStore('appStore', () => {
       selectedShipmentId.value = null
       return
     }
-  
+
     if (id === undefined || id === '') {
       console.warn('selectShipment: ID tidak valid', id)
       return
     }
-  
+
     selectedShipmentId.value = id
   }
+
   function updateShipment(updatedRow) {
     const index = shipments.value.findIndex(
       item => item.id === updatedRow.id
@@ -191,6 +194,19 @@ export const useAppStore = defineStore('appStore', () => {
   }
 
 
+  const shipmentsFetched = ref(false)
+  const lastShipmentFetchAt = ref(null)
+
+  function markShipmentsFetched() {
+    shipmentsFetched.value = true
+    lastShipmentFetchAt.value = Date.now()
+  }
+
+  function resetShipmentsFetchState() {
+    shipmentsFetched.value = false
+    lastShipmentFetchAt.value = null
+  }
+
   // =====================================================
   // RETURN
   // =====================================================
@@ -215,6 +231,15 @@ export const useAppStore = defineStore('appStore', () => {
     updateShipment,
     addShipment,
     deleteShipment,
-    addCargoItem
+    addCargoItem,
+
+    // Fetch state
+    shipmentsFetched,
+    lastShipmentFetchAt,
+    markShipmentsFetched,
+    resetShipmentsFetchState
   }
+
+
+
 })

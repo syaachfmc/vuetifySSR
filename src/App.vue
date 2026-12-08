@@ -7,10 +7,12 @@ import AppHeader from './components/layout/AppHeader.vue'
 import TabNavigation from './components/layout/TabNavigation.vue'
 import ResizableSplitter from './components/layout/ResizableSplitter.vue'
 import { useResizable } from './composables/useResizable'
-import MainTable from './components/table/MainTable.vue'
+import Table_Shipment from './components/table/Table_Shipment.vue'
 import Tab01Shipments from './tabs/Tab01Shipments.vue'
 import Tab02RsrTracking from './tabs/Tab02RsrTracking.vue'
 import Tab03VendorMaster from './tabs/Tab03VendorMaster.vue'
+import Tb00 from './tabs/Tb00.vue'
+import Tb10 from './tabs/Tb10.vue'
 
 const store = useAppStore()
 
@@ -54,7 +56,22 @@ const {
     icon: 'mdi-domain',
     component: Tab03VendorMaster,
     closable: true
+  },
+  {
+    id: 'tab-custom-1',
+    title: '04. Custom View',
+    icon: 'mdi-table-plus',
+    component: Tb00,
+    closable: true
+  },
+  {
+    id: 'tab-custom-2',
+    title: '04. Custom View',
+    icon: 'mdi-table-plus',
+    component: Tb10,
+    closable: true
   }
+
 ])
 
 function handleAddDynamicTab() {
@@ -77,7 +94,7 @@ function handleAddDynamicTab() {
         <AppHeader title="LOGISTICS & PROCUREMENT DATA WORKSPACE" subtitle="Modular Multi-Table & Resizable Workspace">
           <template #actions>
             <v-chip color="primary" variant="tonal" size="small" prepend-icon="mdi-link-variant">
-              Active Shipment: {{ store.selectedShipmentId || 'None' }}
+              Active Shipment: {{ store.selectedShipment?.['ShipmentNo'] ?? 'None' }}
             </v-chip>
           </template>
         </AppHeader>
@@ -88,7 +105,8 @@ function handleAddDynamicTab() {
         <div ref="containerRef" class="split-tables-row">
           <!-- Left TablePanel -->
           <div :style="leftPaneStyle" class="pane-wrapper"> 
-            <MainTable />
+            <Table_Shipment />
+                       
           </div>
 
           <!-- Resizable Drag Handler -->
