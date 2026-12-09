@@ -3,12 +3,12 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
+// DATA SOURCE
 import { shipments_data } from '../dataSource/data_shipment.js'
 
 export const useAppStore = defineStore('appStore', () => {
 
- 
-  // Shipments data source
+   // Shipments data source
 
   const shipments = shipments_data
   const selectedShipmentId = ref(null)

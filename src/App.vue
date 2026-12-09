@@ -12,8 +12,8 @@ import Tab01Shipments from './tabs/Tab01Shipments.vue'
 import Tab01X from './tabs/Tab01X.vue'
 import Tab02RsrTracking from './tabs/Tab02RsrTracking.vue'
 import Tab03VendorMaster from './tabs/Tab03VendorMaster.vue'
-import Tb00 from './tabs/Tb00.vue'
-import Tb10 from './tabs/Tb10.vue'
+
+
 
 const store = useAppStore()
 
@@ -65,21 +65,8 @@ const {
     component: Tab03VendorMaster,
     closable: true
   },
-  {
-    id: 'tab-custom-1',
-    title: '04. Custom View',
-    icon: 'mdi-table-plus',
-    component: Tb00,
-    closable: true
-  },
-  {
-    id: 'tab-custom-2',
-    title: '04. Custom View',
-    icon: 'mdi-table-plus',
-    component: Tb10,
-    closable: true
-  }
 
+ 
 ])
 
 function handleAddDynamicTab() {
