@@ -8,6 +8,12 @@ import ResizableSplitter from '../components/layout/ResizableSplitter.vue'
 import TablePanel from '../components/table/TablePanel.vue'
 import FormContainer from '../components/form/FormContainer.vue'
 
+const shipmentLayout = [
+  ['id', 'blNumber', '', 'project'],
+  ['incoterm', 'eta', '', 'status'],
+  ['remarks', '', '', 'isPriority']
+]
+
 const store = useAppStore()
 
 // Resizable split antara Tabel Kiri (60%) dan Tabel Kanan (40%)
@@ -150,8 +156,15 @@ function handleAddCargo() {
 
 
     <!-- Bottom Text Field Container -->
-    <FormContainer v-model="formData" :title="`Edit Shipment: ${formData.id || '-'}`" :fields="formFields"
-      :disabled="!store.selectedShipment" @save="handleSaveForm" @reset="handleResetForm" />
+    <FormContainer
+  v-model="formData"
+  :title="`Edit Shipment: ${formData.id || '-'}`"
+  :fields="formFields"
+  :layout="shipmentLayout"
+  :disabled="!store.selectedShipment"
+  @save="handleSaveForm"
+  @reset="handleResetForm"
+/>
   </div>
 </template>
 

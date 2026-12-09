@@ -9,6 +9,7 @@ import ResizableSplitter from './components/layout/ResizableSplitter.vue'
 import { useResizable } from './composables/useResizable'
 import Table_Shipment from './components/table/Table_Shipment.vue'
 import Tab01Shipments from './tabs/Tab01Shipments.vue'
+import Tab01X from './tabs/Tab01X.vue'
 import Tab02RsrTracking from './tabs/Tab02RsrTracking.vue'
 import Tab03VendorMaster from './tabs/Tab03VendorMaster.vue'
 import Tb00 from './tabs/Tb00.vue'
@@ -43,6 +44,13 @@ const {
     component: Tab01Shipments,
     closable: false
   },
+  {
+    id: 'Tab01X',
+    title: 'Tab01X',
+    icon: 'mdi-ferry',
+    component: Tab01X,
+    closable: false
+  },  
   {
     id: 'tab-rsr',
     title: '02. RSR & Customs',

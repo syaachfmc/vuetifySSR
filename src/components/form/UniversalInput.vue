@@ -1,8 +1,16 @@
 
+<!-- src/components/form/UniversalInput.vue -->
+
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+// =====================================================
+// PROPS
+// =====================================================
+
+const props = defineProps({
   modelValue: {
-    type: [String, Number, Boolean, Array, Object, null],
+    type: [String, Number, Boolean, Array, Object],
     default: ''
   },
 
@@ -13,123 +21,169 @@ defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+// =====================================================
+// FIELD CONFIGURATION
+// =====================================================
+
+const inputType = computed(() => {
+  return props.field.inputComponent || 'text'
+})
+
+const inputLabel = computed(() => {
+  return props.field.fieldTitle || props.field.fieldID
+})
+
+const inputReadonly = computed(() => {
+  return props.field.inputReadOnly || false
+})
+
+const inputDisabled = computed(() => {
+  return props.field.disabled || false
+})
+
+const inputBold = computed(() => {
+  return props.field.inputBold || false
+})
+
+const inputClass = computed(() => ({
+  'input-bold': inputBold.value
+}))
+
+// =====================================================
+// UPDATE
+// =====================================================
+
+function updateValue(value) {
+  emit('update:modelValue', value)
+}
+
 </script>
 
 <template>
-  <!-- TEXT / NUMBER / DATE -->
+
+  <!-- TEXT / STRING / NUMBER -->
   <v-text-field
-    v-if="['text', 'number', 'date'].includes(field.type || 'text')"
+    v-if="['text', 'string', 'number'].includes(inputType)"
     :model-value="modelValue"
-    :label="field.label"
-    :type="field.type || 'text'"
-    :placeholder="field.placeholder"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
-    :class="{ 'input-bold': field.bold }"
+    :label="inputLabel"
+    :type="inputType === 'number' ? 'number' : 'text'"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
+    :hint="field.fieldDescription"
+    :persistent-hint="false"
     density="compact"
     variant="outlined"
     hide-details="auto"
-    @update:model-value="
-      emit(
-        'update:modelValue',
-        field.type === 'number'
-          ? ($event === '' || $event === null ? '' : Number($event))
-          : $event
-      )
-    "
+    @update:model-value="updateValue"
+  />
+
+  <!-- DATEPICKER -->
+  <v-text-field
+    v-else-if="inputType === 'datepicker'"
+    :model-value="modelValue"
+    :label="inputLabel"
+    type="date"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
+    density="compact"
+    variant="outlined"
+    hide-details="auto"
+    @update:model-value="updateValue"
   />
 
   <!-- SELECT -->
   <v-select
-    v-else-if="field.type === 'select'"
+    v-else-if="inputType === 'select'"
     :model-value="modelValue"
-    :label="field.label"
-    :items="field.items || []"
-    :placeholder="field.placeholder"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
-    :class="{ 'input-bold': field.bold }"
+    :label="inputLabel"
+    :items="field.dropdownOptions || []"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
     density="compact"
     variant="outlined"
     hide-details="auto"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
 
   <!-- AUTOCOMPLETE -->
   <v-autocomplete
-    v-else-if="field.type === 'autocomplete'"
+    v-else-if="inputType === 'autocomplete'"
     :model-value="modelValue"
-    :label="field.label"
-    :items="field.items || []"
-    :placeholder="field.placeholder"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
-    :class="{ 'input-bold': field.bold }"
+    :label="inputLabel"
+    :items="field.dropdownOptions || []"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
     density="compact"
     variant="outlined"
     hide-details="auto"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
 
   <!-- TEXTAREA -->
   <v-textarea
-    v-else-if="field.type === 'textarea'"
+    v-else-if="inputType === 'textarea'"
     :model-value="modelValue"
-    :label="field.label"
-    :placeholder="field.placeholder"
-    :rows="field.rows || 2"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
-    :class="{ 'input-bold': field.bold }"
+    :label="inputLabel"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
+    :hint="field.fieldDescription"
+    :rows="2"
     density="compact"
     variant="outlined"
     hide-details="auto"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
 
   <!-- SWITCH -->
   <v-switch
-    v-else-if="field.type === 'switch'"
+    v-else-if="inputType === 'switch'"
     :model-value="Boolean(modelValue)"
-    :label="field.label"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
+    :label="inputLabel"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
     color="primary"
     density="compact"
     hide-details
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
 
   <!-- CHECKBOX -->
   <v-checkbox
-    v-else-if="field.type === 'checkbox'"
+    v-else-if="inputType === 'checkbox'"
     :model-value="Boolean(modelValue)"
-    :label="field.label"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
+    :label="inputLabel"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
     color="primary"
     density="compact"
     hide-details
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
 
   <!-- FALLBACK -->
   <v-text-field
     v-else
     :model-value="modelValue"
-    :label="field.label"
-    :placeholder="field.placeholder"
-    :readonly="field.readonly"
-    :disabled="field.disabled"
-    :class="{ 'input-bold': field.bold }"
+    :label="inputLabel"
+    :readonly="inputReadonly"
+    :disabled="inputDisabled"
+    :class="inputClass"
     density="compact"
     variant="outlined"
     hide-details="auto"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="updateValue"
   />
+
 </template>
 
 <style scoped>
+
 .input-bold {
   font-weight: 700;
 }
@@ -140,4 +194,5 @@ const emit = defineEmits(['update:modelValue'])
 .input-bold :deep(.v-select__selection-text) {
   font-weight: 700;
 }
+
 </style>
